@@ -1,63 +1,78 @@
 # estimators.R
-# Estimators of the treatment effect in the trial population (ATT):
-#   1. naive          : compare the arms directly
-#   2. PS (ATT)       : reweight external controls to look like trial patients
-#   3. PS (ATT) + IPCW: also correct for covariate-dependent censoring in the RWD
+# Target: the effect in the trial population (ATT), 12-month survival difference S1(12) - S0(12).
+# Every method estimates the trial arm's S1(12) with Kaplan-Meier (censoring in the trial is
+# non-informative). They differ in how they estimate S0(12), the survival the trial patients
+# would have had under the external control's standard of care:
+#
+#   1. Naive          unweighted Kaplan-Meier in the RWD controls
+#   2. PS weighting   Kaplan-Meier in the RWD controls with ATT weights e/(1-e)
+#   3. PS + IPCW      ATT-weighted mean of the IPCW outcome I(T > t) / G(t | X)
+#   4. Outcome model  g-computation: Cox model in RWD controls, averaged over trial patients
+#   5. Doubly robust  outcome model + ATT-weighted IPCW residual correction (AIPW form);
+#                     consistent if EITHER the propensity OR the outcome model is correct,
+#                     given a correct censoring model
 
 library(survival)
 
-# ATT weights: trial patients weight 1, external controls weight e/(1-e),
-# where e = P(trial | covariates) from a logistic propensity model
+# ATT weights from a main-effects logistic propensity score for trial membership
 att_weights <- function(d) {
   ps <- fitted(glm(trial ~ age + ecog + liver, data = d, family = binomial()))
-  list(w = ifelse(d$trial == 1, 1, ps / (1 - ps)), ps = ps)
+  ifelse(d$trial == 1, 1, ps / (1 - ps))
 }
 
-# Survival at t_star from a (weighted) Kaplan-Meier curve
 km_at <- function(time, event, w, t_star) {
-  fit <- survfit(Surv(time, event) ~ 1, weights = w)
-  summary(fit, times = t_star, extend = TRUE)$surv
+  summary(survfit(Surv(time, event) ~ 1, weights = w), times = t_star, extend = TRUE)$surv
 }
 
-# IPCW estimator of S(t_star) within one arm:
-#   S(t) = 1 - sum_i w_i * event_i * I(T_i <= t) / G(T_i- | X_i) / sum_i w_i
-# where G(t | X) = P(not censored by t | X) comes from a Cox model for censoring.
-# If an arm has fewer than 10 censorings before t_star (the trial arm, here), the
-# covariate model is unstable, so censoring is modelled without covariates (Kaplan-Meier).
-ipcw_at <- function(da, w, t_star) {
-  n_cens <- sum(da$event == 0 & da$time <= t_star)
-  if (n_cens >= 10) {
-    cfit <- coxph(Surv(time, 1 - event) ~ age + ecog + liver, data = da)
-    lp <- predict(cfit, newdata = da, type = "lp", reference = "zero")
-  } else {
-    cfit <- coxph(Surv(time, 1 - event) ~ 1, data = da)
-    lp <- rep(0, nrow(da))
-  }
-  bh <- basehaz(cfit, centered = FALSE)
-  idx <- findInterval(da$time - 1e-9, bh$time)          # left limit G(T_i-)
-  H0 <- c(0, bh$hazard)[idx + 1]
-  G <- exp(-H0 * exp(lp))
-  contrib <- w * da$event * (da$time <= t_star) / G
-  1 - sum(contrib) / sum(w)
+# Cox model -> predicted survival at t_star for new covariate values
+cox_surv_at <- function(fit, newdata, t_star) {
+  bh <- basehaz(fit, centered = FALSE)
+  H0 <- c(0, bh$hazard)[findInterval(t_star, bh$time) + 1]
+  lp <- predict(fit, newdata = newdata, type = "lp", reference = "zero")
+  exp(-H0 * exp(lp))
 }
 
+# Censoring survival G(t_star | X) in the RWD controls, from a Cox model for the censoring time
+censoring_G <- function(dc, t_star) {
+  cfit <- coxph(Surv(time, 1 - event) ~ age + ecog + liver, data = dc)
+  cox_surv_at(cfit, dc, t_star)
+}
+
+# 12-month survival difference for all five methods (used by the simulation and the bootstrap)
+diff_estimates <- function(d, t_star = 12, w = att_weights(d)) {
+  tr <- d$trial == 1; dc <- d[!tr, ]; wc <- w[!tr]
+
+  S1 <- km_at(d$time[tr], d$event[tr], rep(1, sum(tr)), t_star)
+
+  # IPCW outcome: known to be alive at t_star, inflated by 1 / P(still followed at t_star | X)
+  G <- censoring_G(dc, t_star)
+  y_ipcw <- (dc$time > t_star) / G
+
+  # outcome model fitted on RWD controls, predicted for controls and trial patients
+  ofit <- coxph(Surv(time, event) ~ age + ecog + liver, data = dc)
+  m0_trial <- cox_surv_at(ofit, d[tr, ], t_star)
+  m0_ctrl  <- cox_surv_at(ofit, dc, t_star)
+
+  S0 <- c(
+    naive   = km_at(dc$time, dc$event, rep(1, nrow(dc)), t_star),
+    ps      = km_at(dc$time, dc$event, wc, t_star),
+    ps_ipcw = sum(wc * y_ipcw) / sum(wc),
+    outcome = mean(m0_trial),
+    dr      = mean(m0_trial) + sum(wc * (y_ipcw - m0_ctrl)) / sum(wc)
+  )
+  setNames(S1 - S0, names(S0))
+}
+
+# Everything recorded in one simulated study: the five survival differences, naive and
+# ATT-weighted Cox hazard ratios (robust SE), and weight diagnostics for the controls
 estimate_all <- function(d, t_star = 12) {
-  aw <- att_weights(d); w <- aw$w
-  tr <- d$trial == 1; ct <- !tr
-
-  # survival difference at t_star
-  naive_diff <- km_at(d$time[tr], d$event[tr], rep(1, sum(tr)), t_star) -
-                km_at(d$time[ct], d$event[ct], rep(1, sum(ct)), t_star)
-  ps_diff    <- km_at(d$time[tr], d$event[tr], w[tr], t_star) -
-                km_at(d$time[ct], d$event[ct], w[ct], t_star)
-  ipcw_diff  <- ipcw_at(d[tr, ], w[tr], t_star) - ipcw_at(d[ct, ], w[ct], t_star)
-
-  # hazard ratios (robust SE for the weighted model)
+  w  <- att_weights(d)
+  wc <- w[d$trial == 0]
+  hr_ci <- function(f) { b <- coef(f)[1]; se <- sqrt(f$var[1, 1]); exp(b + c(0, -1.96, 1.96) * se) }
   f_naive <- coxph(Surv(time, event) ~ trial, data = d)
   f_ps    <- coxph(Surv(time, event) ~ trial, data = d, weights = w, robust = TRUE)
-  hr_ci <- function(f) { b <- coef(f)[1]; se <- sqrt(f$var[1, 1]); exp(b + c(0, -1.96, 1.96) * se) }
-
-  c(naive_diff = naive_diff, ps_diff = ps_diff, ps_ipcw_diff = ipcw_diff,
+  c(setNames(diff_estimates(d, t_star, w), paste0("diff_", c("naive", "ps", "ps_ipcw", "outcome", "dr"))),
     setNames(hr_ci(f_naive), c("naive_hr", "naive_lo", "naive_hi")),
-    setNames(hr_ci(f_ps),    c("ps_hr", "ps_lo", "ps_hi")))
+    setNames(hr_ci(f_ps),    c("ps_hr", "ps_lo", "ps_hi")),
+    ess = sum(wc)^2 / sum(wc^2), max_w_share = max(wc) / sum(wc))
 }

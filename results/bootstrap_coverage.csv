@@ -1,0 +1,9 @@
+"scenario","method","coverage","mean_ci_width","mc_se_coverage"
+"1. Base: both models correct","PS weighting",0.955,0.248,0.015
+"1. Base: both models correct","PS + IPCW",0.955,0.256,0.015
+"1. Base: both models correct","Outcome model",0.94,0.216,0.017
+"1. Base: both models correct","Doubly robust",0.945,0.254,0.016
+"2. Poor overlap","PS weighting",0.905,0.39,0.021
+"2. Poor overlap","PS + IPCW",0.9,0.445,0.021
+"2. Poor overlap","Outcome model",0.94,0.251,0.017
+"2. Poor overlap","Doubly robust",0.885,0.441,0.023

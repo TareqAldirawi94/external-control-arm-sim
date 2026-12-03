@@ -1,0 +1,7 @@
+"scenario","n_controls","mean_ess","mean_max_weight_share"
+"1. Base: both models correct",360,152,0.0294
+"2. Poor overlap",360,37,0.1212
+"3. Propensity model misspecified",360,174,0.0199
+"4. Outcome model misspecified",360,152,0.0294
+"5. Both models misspecified",360,174,0.0199
+"6. Unmeasured confounder",360,152,0.0291

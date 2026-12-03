@@ -1,6 +1,6 @@
 # example_analysis.R
-# One simulated study analysed step by step: covariate balance before and after
-# ATT weighting, and naive vs weighted Kaplan-Meier curves.
+# One simulated study from the base scenario, analysed step by step: covariate balance
+# before and after ATT weighting, effective sample size, and naive vs weighted Kaplan-Meier curves.
 
 library(survival)
 library(ggplot2)
@@ -10,8 +10,8 @@ dir.create("results", showWarnings = FALSE)
 dir.create("figures", showWarnings = FALSE)
 
 set.seed(2026)
-d <- simulate_study()
-aw <- att_weights(d); d$w <- aw$w; d$ps <- aw$ps
+d <- simulate_study(scenarios$base)
+d$w <- att_weights(d)
 
 smd <- function(x, g, w = rep(1, length(x))) {
   m1 <- weighted.mean(x[g == 1], w[g == 1]); m0 <- weighted.mean(x[g == 0], w[g == 0])

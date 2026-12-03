@@ -1,0 +1,31 @@
+"scenario","method","true","mean","bias","emp_se","rmse","mc_se_bias"
+"1. Base: both models correct","Naive",0.1159,0.2374,0.1216,0.0547,0.1333,0.0017
+"1. Base: both models correct","PS weighting",0.1159,0.105,-0.0109,0.0644,0.0652,0.002
+"1. Base: both models correct","PS + IPCW",0.1159,0.1154,-5e-04,0.0664,0.0663,0.0021
+"1. Base: both models correct","Outcome model",0.1159,0.1155,-3e-04,0.0572,0.0572,0.0018
+"1. Base: both models correct","Doubly robust",0.1159,0.1148,-0.001,0.0658,0.0658,0.0021
+"2. Poor overlap","Naive",0.1159,0.3468,0.231,0.0527,0.2369,0.0017
+"2. Poor overlap","PS weighting",0.1159,0.1132,-0.0027,0.1197,0.1197,0.0038
+"2. Poor overlap","PS + IPCW",0.1159,0.1206,0.0047,0.1364,0.1364,0.0043
+"2. Poor overlap","Outcome model",0.1159,0.117,0.0011,0.0641,0.064,0.002
+"2. Poor overlap","Doubly robust",0.1159,0.1179,0.002,0.1283,0.1283,0.0041
+"3. Propensity model misspecified","Naive",0.1159,0.2366,0.1207,0.0537,0.1321,0.0017
+"3. Propensity model misspecified","PS weighting",0.1159,0.0926,-0.0233,0.0626,0.0668,0.002
+"3. Propensity model misspecified","PS + IPCW",0.1159,0.1011,-0.0149,0.0631,0.0648,0.002
+"3. Propensity model misspecified","Outcome model",0.1159,0.1145,-0.0014,0.0573,0.0573,0.0018
+"3. Propensity model misspecified","Doubly robust",0.1159,0.1139,-0.002,0.063,0.063,0.002
+"4. Outcome model misspecified","Naive",0.1098,0.2515,0.1416,0.0523,0.151,0.0017
+"4. Outcome model misspecified","PS weighting",0.1098,0.1,-0.0099,0.0629,0.0636,0.002
+"4. Outcome model misspecified","PS + IPCW",0.1098,0.1105,7e-04,0.0634,0.0633,0.002
+"4. Outcome model misspecified","Outcome model",0.1098,0.0626,-0.0473,0.0547,0.0723,0.0017
+"4. Outcome model misspecified","Doubly robust",0.1098,0.1095,-3e-04,0.065,0.065,0.0021
+"5. Both models misspecified","Naive",0.1137,0.3031,0.1894,0.0525,0.1966,0.0017
+"5. Both models misspecified","PS weighting",0.1137,0.1603,0.0466,0.0623,0.0778,0.002
+"5. Both models misspecified","PS + IPCW",0.1137,0.168,0.0543,0.0619,0.0823,0.002
+"5. Both models misspecified","Outcome model",0.1137,0.1396,0.026,0.0567,0.0623,0.0018
+"5. Both models misspecified","Doubly robust",0.1137,0.1919,0.0782,0.0632,0.1005,0.002
+"6. Unmeasured confounder","Naive",0.1141,0.2889,0.1749,0.0521,0.1825,0.0016
+"6. Unmeasured confounder","PS weighting",0.1141,0.1746,0.0605,0.0645,0.0884,0.002
+"6. Unmeasured confounder","PS + IPCW",0.1141,0.1829,0.0688,0.0658,0.0952,0.0021
+"6. Unmeasured confounder","Outcome model",0.1141,0.1806,0.0665,0.0566,0.0873,0.0018
+"6. Unmeasured confounder","Doubly robust",0.1141,0.1825,0.0685,0.0654,0.0946,0.0021

@@ -1,2 +1,7 @@
-"S1","S0","diff","marginal_HR"
-0.5512,0.4359,0.1153,0.7329
+"scenario","S1","S0","diff","marginal_HR"
+"1. Base: both models correct",0.5514,0.4356,0.1159,0.7261
+"2. Poor overlap",0.5514,0.4356,0.1159,0.7261
+"3. Propensity model misspecified",0.5714,0.4555,0.1159,0.7242
+"4. Outcome model misspecified",0.4848,0.3749,0.1098,0.7335
+"5. Both models misspecified",0.5412,0.4276,0.1137,0.7281
+"6. Unmeasured confounder",0.5048,0.3907,0.1141,0.7409

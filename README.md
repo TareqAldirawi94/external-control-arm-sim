@@ -35,6 +35,14 @@ All data are simulated. No patient data are used.
 * Proportional hazards: treatment x log(time) interaction p = 0.88 (OS) and p = 0.26 (PFS); supremum test of cumulative martingale residuals p = 0.95 (OS).
 * Restricted mean survival time to 18 months: 10.81 vs 12.83 months from the Kaplan-Meier curves (difference 2.0 months); PROC RMSTREG with IPCW gives a difference of 1.53 months (95% CI -0.05, 3.11). RMST at 18 months uses less of the follow-up than the log-rank test, which is why it is less significant here.
 
+## Figures
+
+![Overall survival at the interim](results/fig1_km_os.png)
+
+![Progression-free survival at the interim](results/fig2_km_pfs.png)
+
+![Interim test statistic and O'Brien-Fleming boundary](results/fig3_seqtest.png)
+
 ## Operating characteristics (1,000 simulated trials per scenario)
 
 | Scenario | Rejected H0 | Stopped at interim | Mean deaths | Mean duration (months) |
@@ -46,6 +54,8 @@ Monte Carlo standard errors are about 0.010 for power and 0.004 for the type I e
 
 **Stopping early overstates the effect.** With a true HR of 0.70, trials that stopped at the interim reported a mean HR of 0.639 (median 0.645), while trials that continued to the final analysis reported 0.763. The trial above, which stopped with HR 0.625, is a typical example.
 
+![Reported hazard ratio in 1,000 simulated trials](results/fig4_reported_hr.png)
+
 ## Programs
 
 | File | What it does |
@@ -56,12 +66,15 @@ Monte Carlo standard errors are about 0.010 for power and 0.004 for the type I e
 | `sas/03_interim.sas` | Kaplan-Meier, log-rank and Cox models for OS and PFS; group sequential decision (PROC SEQTEST). |
 | `sas/04_checks.sas` | Proportional hazards checks and restricted mean survival time (PROC LIFETEST, PHREG, RMSTREG). |
 | `sas/05_operating_characteristics.sas` | Simulates 1,000 trials under HR 0.70 and HR 1.00 to estimate power, type I error, early stopping and estimation bias. |
+| `sas/06_export_results.sas` | Saves the figures (PNG) and summary tables (CSV) in `results/`. |
+
+The `results/` folder holds the four figures and three tables: `design_boundaries.csv`, `operating_characteristics.csv` and `interim_hazard_ratios.csv`.
 
 ## How to run
 
 1. In SAS Studio (SAS OnDemand for Academics), create the folder `sas-oncology-phase3` in Files (Home) and upload the `sas` programs.
 2. Run `00_setup.sas`, then the other programs in order. Program 05 takes a few minutes.
-3. Data sets are written to `sas-oncology-phase3/data`, which is created automatically.
+3. Data sets are written to `sas-oncology-phase3/data` and figures and tables to `sas-oncology-phase3/results`; both folders are created automatically.
 
 ## Limitations
 

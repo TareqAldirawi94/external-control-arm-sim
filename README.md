@@ -68,7 +68,7 @@ Monte Carlo standard errors are about 0.010 for power and 0.004 for the type I e
 | `sas/05_operating_characteristics.sas` | Simulates 1,000 trials under HR 0.70 and HR 1.00 to estimate power, type I error, early stopping and estimation bias. |
 | `sas/06_export_results.sas` | Saves the figures (PNG) and summary tables (CSV) in `results/`. |
 
-The `results/` folder holds the four figures and three tables: `design_boundaries.csv`, `operating_characteristics.csv` and `interim_hazard_ratios.csv`.
+The `results/` folder holds the four figures shown above. Program 06 also writes the design boundaries, operating characteristics and interim hazard ratios as CSV files in the SAS project folder.
 
 ## How to run
 

@@ -1,2 +1,5 @@
-.Rhistory
-.RData
+data/
+*.sas7bdat
+*.sas7bcat
+*.log
+*.lst
